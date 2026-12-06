@@ -30,6 +30,8 @@ export interface UserRecord {
   email?: string
   /** Enlace pendiente para cambiar la contraseña: se guarda solo el hash. */
   reset?: { hash: string; exp: number; at: number }
+  /** Id de la cuenta de Google con la que entra (si la vinculó). Sin contraseña, salt y hash quedan vacíos. */
+  google?: string
   createdAt: string
 }
 
@@ -44,6 +46,7 @@ export function hashPassword(password: string, salt = randomBytes(16).toString('
 }
 
 export function checkPassword(password: string, rec: UserRecord): boolean {
+  if (!rec.hash || !rec.salt) return false // cuenta creada con Google, sin contraseña
   const { hash } = hashPassword(password, rec.salt)
   return timingSafeEqual(Buffer.from(hash, 'hex'), Buffer.from(rec.hash, 'hex'))
 }

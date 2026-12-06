@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
 import * as api from '../lib/api'
 import { signIn } from '../lib/store'
 import { Button, ErrorBox, Field, inputClass } from '../components/ui'
+import { GoogleButton } from '../components/GoogleButton'
 
 type Mode = 'login' | 'register' | 'forgot'
 
@@ -15,6 +17,21 @@ export default function Login() {
   const [error, setError] = useState<string | null>(null)
   const [sentTo, setSentTo] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const navigate = useNavigate()
+
+  async function withGoogle(credential: string) {
+    setBusy(true)
+    setError(null)
+    try {
+      const { isNew, ...session } = await api.googleLogin(credential)
+      // Cuenta nueva: directo a Mi perfil a marcar instrumentos
+      navigate(isNew ? '/perfil?nuevo=1' : '/', { replace: true })
+      signIn(session)
+    } catch (err) {
+      setError((err as Error).message)
+      setBusy(false)
+    }
+  }
 
   const go = (m: Mode) => (setMode(m), setError(null), setSentTo(null))
 
@@ -37,6 +54,8 @@ export default function Login() {
       <img src="/pwa-192x192.png" alt="" className="mb-4 h-16 w-16 rounded-2xl" />
       <h1 className="text-2xl font-bold">Alabanza</h1>
       <p className="mb-6 text-slate-600">El repertorio del equipo: canciones, acordes y tonos.</p>
+
+      {mode !== 'forgot' && <GoogleButton onCredential={withGoogle} />}
 
       {mode === 'forgot' ? (
         <div className="mb-5">

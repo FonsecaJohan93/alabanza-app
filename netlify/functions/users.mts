@@ -13,7 +13,7 @@ const toMember = (r: UserRecord, viewer?: string): Member => ({
   name: r.name ?? r.username,
   roles: r.roles ?? [],
   prefs: r.prefs ?? {},
-  ...(viewer === r.username ? { email: r.email ?? '' } : {}),
+  ...(viewer === r.username ? { email: r.email ?? '', google: !!r.google, password: !!r.hash } : {}),
 })
 
 export default async (req: Request, context: Context) => {

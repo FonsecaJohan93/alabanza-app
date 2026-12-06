@@ -68,6 +68,11 @@ export const login = (username: string, password: string) => call<Session>('/api
 export const register = (username: string, password: string, name: string, invite: string, email: string) =>
   call<Session>('/api/register', post({ username, password, name, invite, email }))
 
+/** Id de cliente de Google ('' = entrar con Google no está activado). */
+export const googleClientId = () => call<{ clientId: string }>('/api/google').then((r) => r.clientId)
+
+export const googleLogin = (credential: string) => call<Session & { isNew?: boolean }>('/api/google', post({ credential }))
+
 /** Manda al correo de la cuenta el enlace para cambiar la contraseña (y el usuario). */
 export const forgotPassword = (who: string) => call<{ sentTo: string }>('/api/forgot', post({ who }))
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { refreshMembers, saveEmail, useMembers, useSession } from '../lib/store'
 import { cleanEmail } from '../lib/account'
 import { roleLabel, type Member } from '../lib/team'
@@ -10,6 +11,7 @@ import { Preferences } from './Settings'
 export default function Profile() {
   const session = useSession()
   const me = useMembers().find((m) => m.username === session?.username)
+  const welcome = useSearchParams()[0].has('nuevo')
 
   useEffect(() => {
     void refreshMembers()
@@ -19,6 +21,11 @@ export default function Profile() {
     <div className="pb-10">
       <Header title="Mi perfil" />
       <div className="space-y-5 px-4 pt-4 md:landscape:mx-auto md:landscape:max-w-2xl">
+        {welcome && (
+          <p className="rounded-xl bg-emerald-50 px-4 py-3 text-emerald-900">
+            <b>¡Te damos la bienvenida al equipo!</b> Marca abajo qué tocas o haces, así te pueden asignar el domingo.
+          </p>
+        )}
         {me && <Account me={me} />}
         {me ? <ProfileForm key={me.username} name={me.name} roles={me.roles} /> : <p className="text-center text-slate-500">Cargando…</p>}
         <h2 className="pt-2 text-xs font-bold tracking-wider text-slate-500 uppercase">Preferencias</h2>
@@ -65,7 +72,9 @@ function Account({ me }: { me: Member }) {
           <dt className="w-16 shrink-0 text-slate-500">Usuario</dt>
           <dd className="min-w-0">
             <b className="text-base">{me.username}</b>
-            <span className="block text-xs text-slate-500">Con esto (o con tu correo) entras a la app</span>
+            <span className="block text-xs text-slate-500">
+              {me.google && !me.password ? 'Entras con Google' : me.google ? 'Entras con Google, o con este usuario y tu contraseña' : 'Con esto (o con tu correo) entras a la app'}
+            </span>
           </dd>
         </div>
         <div className="flex items-baseline gap-2">

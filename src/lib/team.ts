@@ -36,6 +36,9 @@ export interface Member {
   prefs?: Prefs
   /** Solo viene en mi propia ficha ('' = aún no lo puse). */
   email?: string
+  /** Solo en mi ficha: entro con Google / tengo contraseña. */
+  google?: boolean
+  password?: boolean
 }
 
 export function cleanAssignments(v: unknown): Assignment[] {
