@@ -1,4 +1,5 @@
 import type { LiveMessage } from './live'
+import type { ChatMessage, OnlinePerson } from './chat'
 import type { Service, ServiceItem, Song, SongDraft } from '../types'
 import type { ImportedSong, SearchResult } from './importers'
 import type { Personal, PersonalSong } from './personal'
@@ -133,3 +134,10 @@ export const fetchLive = (date: string, since: number) =>
 
 export const sendLive = (date: string, text: string, song?: string) =>
   call<{ message: LiveMessage }>(`/api/live/${date}`, { method: 'POST', body: JSON.stringify({ text, song }) }).then((r) => r.message)
+
+// ---- Chat del equipo y quién está en línea
+
+export const fetchChat = (since: number) => call<{ messages: ChatMessage[]; removed: string[]; now: number }>(`/api/chat?since=${since}`)
+export const sendChat = (text: string) => call<{ message: ChatMessage }>('/api/chat', post({ text })).then((r) => r.message)
+export const deleteChat = (id: string) => call<void>(`/api/chat/${encodeURIComponent(id)}`, { method: 'DELETE' })
+export const heartbeat = () => call<{ online: OnlinePerson[]; last: { at: number; by: string } | null }>('/api/presence', { method: 'POST' })

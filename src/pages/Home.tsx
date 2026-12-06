@@ -4,6 +4,7 @@ import { groupBySection, isToday, longDate, upcomingSunday, useService } from '.
 import { useMembers, useSession, useMe, useSongs } from '../lib/store'
 import { ROLES } from '../lib/team'
 import { ErrorBox, Header } from '../components/ui'
+import { useChatUnread, usePresence } from '../lib/presence'
 
 export default function Home() {
   const session = useSession()
@@ -14,6 +15,8 @@ export default function Home() {
   const { service, loaded, error } = useService(date)
   const byId = new Map(songs.map((s) => [s.id, s]))
   const items = (service?.items ?? []).filter((i) => byId.has(i.songId))
+  const { online } = usePresence()
+  const unread = useChatUnread(session?.username)
 
   return (
     <div className="pb-10">
@@ -27,6 +30,19 @@ export default function Home() {
             </Link>
           )}
         </div>
+        <Link to="/chat" className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm active:opacity-70">
+          {online.length > 0 && (
+            <span className="inline-flex items-center gap-1.5 text-emerald-700">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              {online.length === 1 ? 'Solo tú en línea' : `${online.length} en línea`}
+            </span>
+          )}
+          <span className="inline-flex items-center gap-1.5 font-semibold text-accent">
+            Chat del equipo
+            {unread && <span className="rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] leading-none font-bold text-white">NUEVO</span>}
+            <span aria-hidden="true">→</span>
+          </span>
+        </Link>
         {/* Aviso solo para quien aún no marcó sus instrumentos */}
         {meLoaded && !roles.length && (
           <Link

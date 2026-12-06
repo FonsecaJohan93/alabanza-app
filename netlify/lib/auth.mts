@@ -16,6 +16,21 @@ export const personal = () => getStore({ name: 'personal', consistency: 'strong'
 /** Biblioteca de ritmos del equipo (un solo documento). */
 export const rhythmsStore = () => getStore({ name: 'rhythms', consistency: 'strong' })
 export const liveStore = () => getStore({ name: 'live', consistency: 'strong' })
+/** Chat del equipo (doc `feed`, y `last` = el último mensaje) y quién está en línea (doc `now`). */
+export const chatStore = () => getStore({ name: 'chat', consistency: 'strong' })
+
+type Store = ReturnType<typeof getStore>
+
+/** Lee, cambia y guarda un documento sin pisar lo que otro guardó en el mismo instante. */
+export async function updateJSON<T>(store: Store, key: string, change: (cur: T | null) => T): Promise<T> {
+  for (let i = 0; i < 6; i++) {
+    const cur = await store.getWithMetadata(key, { type: 'json' })
+    const next = change((cur?.data as T | undefined) ?? null)
+    const res = cur?.etag ? await store.setJSON(key, next, { onlyIfMatch: cur.etag }) : cur ? await store.setJSON(key, next) : await store.setJSON(key, next, { onlyIfNew: true })
+    if (res.modified !== false) return next
+  }
+  throw new Error('Mucha gente escribiendo a la vez, intenta otra vez')
+}
 
 export interface UserRecord {
   username: string

@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { useSession } from './lib/store'
+import { startPresence } from './lib/presence'
+import Chat from './pages/Chat'
 import Login from './pages/Login'
 import ResetPassword from './pages/ResetPassword'
 import Home from './pages/Home'
@@ -30,6 +32,8 @@ export default function App() {
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname])
+  const me = session?.username
+  useEffect(() => (me ? startPresence() : undefined), [me])
 
   // El enlace para cambiar la contraseña se abre con o sin sesión
   if (pathname === '/restablecer') return <ResetPassword />
@@ -51,6 +55,7 @@ export default function App() {
           <Route path="/cancion/:id/bateria" element={<DrumPage />} />
           <Route path="/cancion/:id/estructura" element={<StructureEdit />} />
           <Route path="/perfil" element={<Profile />} />
+          <Route path="/chat" element={<Chat />} />
           <Route path="/planear" element={<Plan />} />
           <Route path="/ritmos" element={<Rhythms />} />
           <Route path="/tarima" element={<Stage />} />
